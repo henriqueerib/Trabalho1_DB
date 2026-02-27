@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Índice Hash Estático vs Table Scan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Simulador de Banco de Dados: Índice Hash vs Table Scan</h1>
+    </header>
+
+    <main class="container">
+        <section class="panel">
+            <h2>1. Carga e Paginação (Epic 1)</h2>
+            <div class="control-group">
+                <label for="pageSize">Tamanho da Página (Qtd de Registros):</label>
+                <input type="number" id="pageSize" value="100" min="1">
+                <button onclick="loadData()">Carregar Arquivo TXT</button>
+            </div>
+            <div id="loadStats" class="stats-box hidden">
+                <p><strong>Total de Palavras:</strong> <span id="totalRecords"></span></p>
+                <p><strong>Total de Páginas Criadas:</strong> <span id="totalPages"></span></p>
+            </div>
+            <div id="pagesVisualizer" class="visualizer hidden">
+                <h3>Visualização das Páginas</h3>
+                <div class="pages-container">
+                    <div id="firstPage" class="page-box"></div>
+                    <div class="page-dots">...</div>
+                    <div id="lastPage" class="page-box"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>2. Índice Hash Estático (Epic 2 e 3)</h2>
+            <div class="control-group">
+                <label for="bucketSize">Capacidade do Bucket (FR):</label>
+                <input type="number" id="bucketSize" value="50" min="1">
+                <button onclick="buildIndex()">Construir Índice</button>
+            </div>
+            <div id="indexStats" class="stats-box hidden">
+                <p><strong>Número de Buckets (NB):</strong> <span id="numBuckets"></span></p>
+                <p><strong>Tempo de Construção:</strong> <span id="buildTime"></span> ms</p>
+                <p><strong>Colisões:</strong> <span id="collisions"></span> (<span id="collisionRate"></span>%)</p>
+                <p><strong>Overflows:</strong> <span id="overflows"></span> (<span id="overflowRate"></span>%)</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>3. Pesquisa e Comparação (Epic 4 e 5)</h2>
+            <div class="control-group">
+                <label for="searchKey">Chave de Busca (Palavra):</label>
+                <input type="text" id="searchKey" placeholder="Ex: apple">
+                <button onclick="searchKey()">Comparar Buscas</button>
+            </div>
+            
+            <div id="searchResults" class="results-grid hidden">
+                <div class="result-card index-card">
+                    <h3>🔍 Busca via Índice Hash</h3>
+                    <p class="status" id="idxStatus"></p>
+                    <p><strong>Página Encontrada:</strong> <span id="idxPage"></span></p>
+                    <p><strong>Custo (Leituras):</strong> <span id="idxCost"></span></p>
+                    <p><strong>Tempo:</strong> <span id="idxTime"></span> ms</p>
+                </div>
+
+                <div class="result-card scan-card">
+                    <h3>📖 Busca via Table Scan</h3>
+                    <p class="status" id="scanStatus"></p>
+                    <p><strong>Página Encontrada:</strong> <span id="scanPage"></span></p>
+                    <p><strong>Custo (Leituras):</strong> <span id="scanCost"></span></p>
+                    <p><strong>Registros Lidos:</strong> <span id="scanRecords"></span></p>
+                    <p><strong>Tempo:</strong> <span id="scanTime"></span> ms</p>
+                </div>
+            </div>
+
+            <div id="comparisonConclusion" class="conclusion-box hidden">
+                <h3>Veredito</h3>
+                <p id="timeConclusion"></p>
+                <p id="costConclusion" class="highlight-text"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
